@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react"
+import { useState, useRef} from "react"
 import db from "./db"
 import { useLiveQuery } from "dexie-react-hooks"
 import Webcam from "react-webcam"
@@ -76,14 +76,14 @@ function App() {
   return (
     <div>
       <Webcam videoConstraints={videoConstraints} ref={webcamRef}></Webcam>
-      <select value={category} onChange={(e) => setCategory(e.target.value)}>
+      <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
         <option value="pothole">Pothole</option>
         <option value="damaged sign">Damaged sign</option>
         <option value="broken streetlight">Broken streetlight</option>
         <option value="flooding">Flooding</option>
         <option value="other">Other</option>
       </select>
-      <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+      <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
       <button onClick={handleAdd}>Submit Report</button>
       <button onClick={capture}>Take Photo</button>
       {photo && <img src={photo} alt="Captured" width="300" />}
@@ -93,7 +93,7 @@ function App() {
           <li key={report.id}>
             {editingId === report.id ? (
               <>
-                <textarea value={editText} onChange={(e) => setEditText(e.target.value)} />
+                <textarea id="edit-description" name="edit-description" value={editText} onChange={(e) => setEditText(e.target.value)} />
                 <button onClick={saveEdit}>Save</button>
                 <button onClick={() => setEditingId(null)}>Cancel</button>
               </>
