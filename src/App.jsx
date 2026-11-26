@@ -2,6 +2,7 @@ import { useState, useRef} from "react"
 import db from "./db"
 import { useLiveQuery } from "dexie-react-hooks"
 import Webcam from "react-webcam"
+import ReportMap from "./ReportMap"
 
 function App() {
   const [description, setDescription] = useState("")
@@ -76,6 +77,7 @@ function App() {
   return (
     <div>
       <Webcam videoConstraints={videoConstraints} ref={webcamRef}></Webcam>
+      <ReportMap reports={reports}/>
       <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
         <option value="pothole">Pothole</option>
         <option value="damaged sign">Damaged sign</option>
