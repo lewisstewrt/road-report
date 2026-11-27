@@ -1,4 +1,4 @@
-import { useState, useRef} from "react"
+import { useState, useRef, useEffect} from "react"
 import db from "./db"
 import { useLiveQuery } from "dexie-react-hooks"
 import Webcam from "react-webcam"
@@ -13,7 +13,21 @@ function App() {
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState("")
   const [photo, setPhoto] = useState(null)
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
 
+  useEffect(() => {
+    function goOnline() { setIsOnline(true) }
+    function goOffline() { setIsOnline(false) }
+
+    window.addEventListener("online", goOnline)
+    window.addEventListener("offline", goOffline)
+
+    return () => {
+      window.removeEventListener("online", goOnline)
+      window.removeEventListener("offline", goOffline)
+    }
+  }, [])
+  
   function capture() {
     const image = webcamRef.current.getScreenshot()
     setPhoto(image)
@@ -76,6 +90,7 @@ function App() {
   }
   return (
     <div>
+      <p>{isOnline ? "Online" : "Offline"}</p>
       <Webcam videoConstraints={videoConstraints} ref={webcamRef}></Webcam>
       <ReportMap reports={reports}/>
       <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
