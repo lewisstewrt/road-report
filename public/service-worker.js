@@ -1,6 +1,6 @@
-const CACHE_NAME = "road-report-v1";
+const CACHE_NAME = "road-report-v2";
 
-const FILES_TO_CACHE =[
+const FILES_TO_CACHE = [
     "/",
     "/index.html",
     "/manifest.json",
@@ -8,37 +8,47 @@ const FILES_TO_CACHE =[
     "/icons/icon-512.png"
 ];
 
-//Install runs once a new version of this file is installed
-self.addEventListener("install", (event) =>{
+// Install runs once when a new version of this file is installed
+self.addEventListener("install", (event) => {
     console.log("Service worker installing...");
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
-    )
+    );
+    self.skipWaiting(); // take over straight away instead of waiting for tabs to close
 });
 
-//Activate runs when this version takes over old one
-self.addEventListener("activate", (event) =>{
+// Activate runs when this version takes over the old one
+self.addEventListener("activate", (event) => {
     console.log("Service worker activated");
+    event.waitUntil(
+        caches.keys().then((names) =>
+            Promise.all(
+                names
+                    .filter((name) => name !== CACHE_NAME) // any cache that isn't the current one
+                    .map((name) => caches.delete(name))    // gets deleted
+            )
+        )
+    );
+    self.clients.claim(); // control open pages immediately
 });
 
-//Fetch runs for every request made by app
-self.addEventListener("fetch", (event) =>{
+// Fetch runs for every request the app makes
+// Network-first: try the internet, fall back to cache when offline
+self.addEventListener("fetch", (event) => {
     if (event.request.method !== "GET") return;
-    if (!event.request.url.startsWith("http")) return;  // ignores chrome extension
+    if (!event.request.url.startsWith("http")) return; // ignore chrome extensions
 
     event.respondWith(
-        caches.match(event.request).then((cached) => {
-            //if in cache use that
-            if(cached) return cached;
-
-            //if not cached then get from internet
-            return fetch(event.request).then((response) => {
-                // save copy in cache for next time
+        fetch(event.request)
+            .then((response) => {
+                // online: save a fresh copy in the cache for offline use
                 const copy = response.clone();
                 caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                return response
-            }).catch(() => caches.match("/index.html")); // Plan b if theres no internet
-        })
-    )
+                return response;
+            })
+            .catch(() =>
+                // offline: use the cached copy, or index.html as plan B
+                caches.match(event.request).then((cached) => cached || caches.match("/index.html"))
+            )
+    );
 });
-
