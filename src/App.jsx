@@ -45,6 +45,21 @@ function App() {
     setEditingId(null)
   }
 
+  async function syncReports() {
+  const unsynced = reports.filter((report) => !report.synced)
+
+  for (const report of unsynced) {
+    const response = await fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(report)
+    })
+    if (response.ok) {
+      updateReport(report.id, {synced: true})
+    }
+  }
+}
+
   async function handleAdd() {
     if (!description.trim()) return // dont save an empty report
 
@@ -103,6 +118,7 @@ function App() {
       </select>
       <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
       <button onClick={handleAdd}>Submit Report</button>
+      <button onClick={syncReports}>Sync Reports</button>
       <button onClick={capture}>Take Photo</button>
       {photo && <img src={photo} alt="Captured" width="300" />}
 
