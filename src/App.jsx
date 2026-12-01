@@ -4,6 +4,14 @@ import { useLiveQuery } from "dexie-react-hooks"
 import Webcam from "react-webcam"
 import ReportMap from "./ReportMap"
 
+const RECIPIENTS = {
+  "pothole": "roads@renfrewshire.example",
+  "damaged sign": "roads@renfrewshire.example",
+  "broken streetlight": "lighting@renfrewshire.example",
+  "flooding": "drainage@renfrewshire.example",
+  "other": "customerservices@renfrewshire.example"
+}
+
 function App() {
   const [description, setDescription] = useState("")
   const reports = useLiveQuery(() => db.reports.orderBy("createdAt").reverse().toArray()) ?? []
@@ -135,6 +143,7 @@ function App() {
               <>
                 {report.category}: {report.description} ({report.status})
                 <p>{report.synced ? "Synced." : "Not synced."}</p>
+                <p>Sent to: {RECIPIENTS[report.category]}</p>
                 {report.photo && <img src={report.photo} alt="Report" width="150" />}
                 <button onClick={() => deleteReport(report.id)}>Delete</button>
                 <button onClick={() => { setEditingId(report.id); setEditText(report.description) }}>Edit</button>
