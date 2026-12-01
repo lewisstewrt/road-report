@@ -54,7 +54,8 @@ function App() {
       description: description,
       createdAt: new Date().toISOString(),
       status: "locating",
-      photo: photo
+      photo: photo,
+      synced: false
     }
     const id = await db.reports.add(newReport)
     setPhoto(null)
@@ -117,6 +118,7 @@ function App() {
             ) : (
               <>
                 {report.category}: {report.description} ({report.status})
+                <p>{report.synced ? "Synced." : "Not synced."}</p>
                 {report.photo && <img src={report.photo} alt="Report" width="150" />}
                 <button onClick={() => deleteReport(report.id)}>Delete</button>
                 <button onClick={() => { setEditingId(report.id); setEditText(report.description) }}>Edit</button>
