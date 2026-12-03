@@ -113,26 +113,32 @@ function App() {
     facingMode: "environment"
   }
   return (
-    <div>
-      <p>{isOnline ? "Online" : "Offline"}</p>
+    <div className="app">
+      <header className="app-header">
+        <h1>Road Report</h1>
+        <span className={isOnline ? "status online": "status offline"}>
+          {isOnline ? "Online" : "Offline"}
+        </span>
+      </header>
       <Webcam videoConstraints={videoConstraints} ref={webcamRef}></Webcam>
       <ReportMap reports={reports}/>
-      <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option value="pothole">Pothole</option>
-        <option value="damaged sign">Damaged sign</option>
-        <option value="broken streetlight">Broken streetlight</option>
-        <option value="flooding">Flooding</option>
-        <option value="other">Other</option>
-      </select>
-      <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
-      <button onClick={handleAdd}>Submit Report</button>
-      <button onClick={syncReports}>Sync Reports</button>
-      <button onClick={capture}>Take Photo</button>
-      {photo && <img src={photo} alt="Captured" width="300" />}
-
-      <ul>
+      <div className="report-card">
+        <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="pothole">Pothole</option>
+          <option value="damaged sign">Damaged sign</option>
+          <option value="broken streetlight">Broken streetlight</option>
+          <option value="flooding">Flooding</option>
+          <option value="other">Other</option>
+        </select>
+        <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <button className="btn-primary" onClick={handleAdd}>Submit Report</button>
+        <button onClick={syncReports}>Sync Reports</button>
+        <button onClick={capture}>Take Photo</button>
+        {photo && <img src={photo} alt="Captured" width="300" />}
+      </div>
+      <ul className="report-list">
         {reports.map((report) => (
-          <li key={report.id}>
+          <li key={report.id} className="report-card">
             {editingId === report.id ? (
               <>
                 <textarea id="edit-description" name="edit-description" value={editText} onChange={(e) => setEditText(e.target.value)} />
@@ -141,11 +147,14 @@ function App() {
               </>
             ) : (
               <>
-                {report.category}: {report.description} ({report.status})
-                <p>{report.synced ? "Synced." : "Not synced."}</p>
-                <p>Sent to: {RECIPIENTS[report.category]}</p>
-                {report.photo && <img src={report.photo} alt="Report" width="150" />}
-                <button onClick={() => deleteReport(report.id)}>Delete</button>
+                <span className="badge">{report.category}</span>
+                <p className="report-desc">{report.description}</p>
+                <p className="report-meta">
+                  {new Date(report.createdAt).toLocaleString("en-GB")} · {report.status} · {report.synced ? "Synced" : "Not synced"}
+                </p>
+                <p className="report-meta">Sent to: {RECIPIENTS[report.category]}</p>
+                {report.photo && <img src={report.photo} alt="Report" />}
+                <button className="btn-danger" onClick={() => deleteReport(report.id)}>Delete</button>
                 <button onClick={() => { setEditingId(report.id); setEditText(report.description) }}>Edit</button>
               </>
             )}
