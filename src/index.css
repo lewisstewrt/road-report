@@ -146,3 +146,47 @@ textarea:focus {
   max-width: 700px;
   margin: 0 auto;
 }
+
+.app {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: 16px;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+
+.photo-preview {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.report-card video {
+  margin-bottom: 12px;
+}
+
+.btn-photo {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  margin: 0 0 12px;
+  background: rgba(255, 153, 0, 0.06);
+  border: 2px dashed rgba(255, 153, 0, 0.5);
+  color: var(--accent);
+  text-align: center;
+}
+
+.btn-photo:hover {
+  background: rgba(255, 153, 0, 0.12);
+  border-color: var(--accent);
+}
