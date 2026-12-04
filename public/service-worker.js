@@ -1,4 +1,4 @@
-const CACHE_NAME = "road-report-v2";
+const CACHE_NAME = "road-report-v3";
 
 const FILES_TO_CACHE = [
     "/",
@@ -37,6 +37,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
     if (event.request.method !== "GET") return;
     if (!event.request.url.startsWith("http")) return; // ignore chrome extensions
+
+    const url = new URL(event.request.url);
+    if (url.pathname.startsWith("/api/")) return; // API requests go straight to the server, never the cache
 
     event.respondWith(
         fetch(event.request)
