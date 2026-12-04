@@ -9,7 +9,7 @@ const redis = new Redis({
 export default async function handler(req, res) {
   // POST: save a report sent from the app
   if (req.method === "POST") {
-    const { photo, ...report } = req.body
+    const { photo, synced, ...report } = req.body
 
     // photos are large base64 strings, so store a flag instead of the image
     const stored = {
