@@ -31,7 +31,11 @@ function App() {
   }
 
   useEffect(() => {
-    function goOnline() { setIsOnline(true) }
+    function goOnline() {
+    setIsOnline(true)
+    syncReports() // auto-sync when the connection comes back
+    }
+    
     function goOffline() { setIsOnline(false) }
 
     window.addEventListener("online", goOnline)
@@ -65,19 +69,20 @@ function App() {
   }
 
   async function syncReports() {
-    const unsynced = reports.filter((report) => !report.synced)
+  // read straight from Dexie so it always has the latest reports
+  const unsynced = await db.reports.filter((item) => !item.synced).toArray()
 
-    for (const report of unsynced) {
-      const response = await fetch("/api/reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(report)
-      })
-      if (response.ok) {
-        updateReport(report.id, { synced: true })
-      }
+  for (const report of unsynced) {
+    const response = await fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(report)
+    })
+    if (response.ok) {
+      updateReport(report.id, { synced: true })
     }
   }
+}
 
   async function handleAdd() {
     if (!description.trim()) return // dont save an empty report
