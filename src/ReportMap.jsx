@@ -40,9 +40,15 @@ export default function ReportMap(props) {
               position={[report.lat, report.lng]}
               icon={iconFor(report.category)}
             >
-              <Popup>
-                {report.category}: {report.description}
-              </Popup>
+            <Popup>
+             <div className="popup">
+                <strong className="popup-title">{report.category}</strong>
+                <p className="popup-desc">{report.description}</p>
+                <span className="popup-date">
+                 {new Date(report.createdAt).toLocaleString("en-GB")}
+                </span>
+            </div>
+        </Popup>
             </Marker>
           ))}
       </MapContainer>

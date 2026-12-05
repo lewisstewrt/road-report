@@ -227,3 +227,20 @@ textarea:focus {
   border-radius: 50%;
   border: 2px solid #fff;
 }
+
+.popup-title {
+  display: block;
+  font-size: 15px;
+  text-transform: capitalize;
+  margin-bottom: 4px;
+}
+
+.popup-desc {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.popup-date {
+  font-size: 12px;
+  color: #666;
+}
